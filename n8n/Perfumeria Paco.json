@@ -1,0 +1,896 @@
+{
+  "name": "Perfumeria Paco",
+  "nodes": [
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT id, nombre, familia_olfativa AS \"familiaOlfativa\", descripcion FROM categorias ORDER BY id;",
+        "options": {}
+      },
+      "name": "SQL Select Categorias",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        224,
+        320
+      ],
+      "id": "a27dc58d-3be3-4a80-8e66-cdc460329a62",
+      "credentials": {
+        "postgres": {
+          "id": "jDpIeD2Mrua3U5UF",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "path": "perfumes",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "name": "GET /perfumes1",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "perfumes-get",
+      "id": "b645653b-b5a3-44da-a105-204b40e70f60"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT p.id, p.nombre, p.referencia_sku AS \"referenciaSku\", p.categoria_id AS \"categoriaId\", c.nombre AS \"categoriaNombre\", p.proveedor_id AS \"proveedorId\", pr.nombre AS \"proveedorNombre\", p.precio, p.stock, p.volumen_ml AS \"volumenMl\", p.genero, p.fecha_lanzamiento AS \"fechaLanzamiento\", p.es_edicion_limitada AS \"esEdicionLimitada\", p.notas_edicion_limitada AS \"notasEdicionLimitada\", p.tiene_descuento AS \"tieneDescuento\", p.porcentaje_descuento AS \"porcentajeDescuento\", p.descripcion, p.activo FROM perfumes p JOIN categorias c ON p.categoria_id = c.id JOIN proveedores pr ON p.proveedor_id = pr.id ORDER BY p.id;",
+        "options": {}
+      },
+      "name": "SQL Select Perfumes1",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        224,
+        0
+      ],
+      "id": "743e937f-d5da-4f67-8281-1e3ee209e9b8",
+      "credentials": {
+        "postgres": {
+          "id": "jDpIeD2Mrua3U5UF",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "allIncomingItems",
+        "options": {}
+      },
+      "name": "Resp Perfumes1",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        448,
+        0
+      ],
+      "id": "4a0305c8-6252-4f2c-8fdf-515dd07bf790"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "perfumes",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "name": "POST /perfumes1",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        160
+      ],
+      "webhookId": "perfumes-post",
+      "id": "5014c5b2-b935-4c1a-9dde-d569ee2863c9"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "INSERT INTO perfumes (nombre, referencia_sku, categoria_id, proveedor_id, precio, stock, volumen_ml, genero, fecha_lanzamiento, es_edicion_limitada, notas_edicion_limitada, tiene_descuento, porcentaje_descuento, descripcion, activo) VALUES ('{{ $json.body.nombre }}', '{{ $json.body.referenciaSku }}', {{ $json.body.categoriaId }}, {{ $json.body.proveedorId }}, {{ $json.body.precio }}, {{ $json.body.stock }}, {{ $json.body.volumenMl }}, '{{ $json.body.genero }}', '{{ $json.body.fechaLanzamiento }}', {{ $json.body.esEdicionLimitada }}, NULLIF('{{ $json.body.notasEdicionLimitada || '' }}', ''), {{ $json.body.tieneDescuento }}, {{ $json.body.porcentajeDescuento }}, NULLIF('{{ $json.body.descripcion || '' }}', ''), {{ $json.body.activo }}) RETURNING id, nombre, referencia_sku AS \"referenciaSku\", categoria_id AS \"categoriaId\", proveedor_id AS \"proveedorId\", precio, stock, volumen_ml AS \"volumenMl\", genero, fecha_lanzamiento AS \"fechaLanzamiento\", es_edicion_limitada AS \"esEdicionLimitada\", notas_edicion_limitada AS \"notasEdicionLimitada\", tiene_descuento AS \"tieneDescuento\", porcentaje_descuento AS \"porcentajeDescuento\", descripcion, activo;",
+        "options": {}
+      },
+      "name": "SQL Insert Perfume1",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        224,
+        160
+      ],
+      "id": "69e50112-8bc3-4eed-ba3b-dde2a75f4ac6",
+      "credentials": {
+        "postgres": {
+          "id": "jDpIeD2Mrua3U5UF",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "name": "Resp Insert Perfume1",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        448,
+        160
+      ],
+      "id": "930c7c11-50cc-45b6-a8ca-a2ae38da16a9"
+    },
+    {
+      "parameters": {
+        "path": "categorias",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "name": "GET /categorias1",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        320
+      ],
+      "webhookId": "categorias-get",
+      "id": "96836912-2732-418d-b3cb-b9b22c266248"
+    },
+    {
+      "parameters": {
+        "respondWith": "allIncomingItems",
+        "options": {}
+      },
+      "name": "Resp Categorias1",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        448,
+        320
+      ],
+      "id": "5488329f-826b-4aa4-9b26-99886b78a5c2"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "categorias",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "name": "POST /categorias1",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        480
+      ],
+      "webhookId": "categorias-post",
+      "id": "2e0b0dc9-c2db-41be-9d7b-b4fa9848029e"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "INSERT INTO categorias (nombre, familia_olfativa, descripcion) VALUES ('{{ $json.body.nombre }}', NULLIF('{{ $json.body.familiaOlfativa || '' }}', ''), NULLIF('{{ $json.body.descripcion || '' }}', '')) RETURNING id, nombre, familia_olfativa AS \"familiaOlfativa\", descripcion;",
+        "options": {}
+      },
+      "name": "SQL Insert Categoria1",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        224,
+        480
+      ],
+      "id": "5dc877e4-b882-4c6f-8d94-75c4916f9db2",
+      "credentials": {
+        "postgres": {
+          "id": "jDpIeD2Mrua3U5UF",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "name": "Resp Insert Categoria1",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        448,
+        480
+      ],
+      "id": "a9af244e-0416-414c-858d-ecb7f4d53dc5"
+    },
+    {
+      "parameters": {
+        "path": "proveedores",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "name": "GET /proveedores1",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        640
+      ],
+      "webhookId": "proveedores-get",
+      "id": "9d17e647-3714-4f74-9db6-035dec6d66d5"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT id, nombre, pais, telefono, email FROM proveedores ORDER BY id;",
+        "options": {}
+      },
+      "name": "SQL Select Proveedores1",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        224,
+        640
+      ],
+      "id": "2eacefd6-1608-4790-8ae8-55909d71abed",
+      "credentials": {
+        "postgres": {
+          "id": "jDpIeD2Mrua3U5UF",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "allIncomingItems",
+        "options": {}
+      },
+      "name": "Resp Proveedores1",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        448,
+        640
+      ],
+      "id": "9a1b918f-75f9-4544-bd99-5c5402d9f9d7"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "proveedores",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "name": "POST /proveedores1",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        800
+      ],
+      "webhookId": "proveedores-post",
+      "id": "7daf7f34-825b-40c0-89a5-99e53e7a2fad"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "INSERT INTO proveedores (nombre, pais, telefono, email) VALUES ('{{ $json.body.nombre }}', NULLIF('{{ $json.body.pais || '' }}', ''), NULLIF('{{ $json.body.telefono || '' }}', ''), NULLIF('{{ $json.body.email || '' }}', '')) RETURNING id, nombre, pais, telefono, email;",
+        "options": {}
+      },
+      "name": "SQL Insert Proveedor1",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        224,
+        800
+      ],
+      "id": "c25e60e2-16ae-49f1-b5a6-00ceefd721d6",
+      "credentials": {
+        "postgres": {
+          "id": "jDpIeD2Mrua3U5UF",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "name": "Resp Insert Proveedor1",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        448,
+        800
+      ],
+      "id": "130159f7-e34b-4538-8a16-d4e5fb5aa238"
+    },
+    {
+      "parameters": {
+        "httpMethod": "PUT",
+        "path": "perfumes",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "name": "PUT /perfumes",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        960
+      ],
+      "webhookId": "perfumes-put",
+      "id": "91ef168a-68d4-4a2c-a56b-776df35ab13f"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "UPDATE perfumes SET nombre = '{{ ($json.body.nombre )}}', referencia_sku = '{{ ($json.body.referenciaSku ) }}', categoria_id = {{ $json.body.categoriaId }}, proveedor_id = {{ $json.body.proveedorId }}, precio = {{ $json.body.precio }}, stock = {{ $json.body.stock }}, volumen_ml = {{ $json.body.volumenMl }}, genero = '{{ ($json.body.genero )}}', fecha_lanzamiento = ('{{ $json.body.fechaLanzamiento }}')::timestamptz, es_edicion_limitada = {{ $json.body.esEdicionLimitada }}, notas_edicion_limitada = ('{{ ($json.body.notasEdicionLimitada) }}'), tiene_descuento = {{ $json.body.tieneDescuento }}, porcentaje_descuento = {{ $json.body.porcentajeDescuento }}, descripcion = ('{{ ($json.body.descripcion) }}', ''), activo = {{ $json.body.activo }} WHERE id = {{ $json.query.id }} RETURNING id, nombre, referencia_sku AS \"referenciaSku\", categoria_id AS \"categoriaId\", proveedor_id AS \"proveedorId\", precio, stock, volumen_ml AS \"volumenMl\", genero, fecha_lanzamiento AS \"fechaLanzamiento\", es_edicion_limitada AS \"esEdicionLimitada\", notas_edicion_limitada AS \"notasEdicionLimitada\", tiene_descuento AS \"tieneDescuento\", porcentaje_descuento AS \"porcentajeDescuento\", descripcion, activo;",
+        "options": {}
+      },
+      "name": "SQL Update Perfume",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        224,
+        960
+      ],
+      "id": "8b5383f1-7d08-4412-90d0-d66d68524621",
+      "credentials": {
+        "postgres": {
+          "id": "jDpIeD2Mrua3U5UF",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "name": "Resp Update Perfume",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        448,
+        960
+      ],
+      "id": "ea320461-a7c2-4cfc-b959-074f37bb5116"
+    },
+    {
+      "parameters": {
+        "httpMethod": "DELETE",
+        "path": "perfumes",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "name": "DELETE /perfumes",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        1120
+      ],
+      "webhookId": "perfumes-delete",
+      "id": "6c76d618-0c93-4476-a5ad-ab92153e0c30"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "DELETE FROM perfumes WHERE id = {{ $json.query.id }} RETURNING id;",
+        "options": {}
+      },
+      "name": "SQL Delete Perfume",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        224,
+        1120
+      ],
+      "id": "a2f35164-5e35-4bbe-a24a-37551d31315c",
+      "credentials": {
+        "postgres": {
+          "id": "jDpIeD2Mrua3U5UF",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "name": "Resp Delete Perfume",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        448,
+        1120
+      ],
+      "id": "91e5dc51-bbda-48c4-ad37-aef9adad2155"
+    },
+    {
+      "parameters": {
+        "httpMethod": "PUT",
+        "path": "categorias",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "name": "PUT /categorias",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        1280
+      ],
+      "webhookId": "categorias-put",
+      "id": "be874d06-0e52-4d58-b64c-ade7be7be0cc"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "UPDATE categorias SET nombre = {{($json.body.nombre)}}, familia_olfativa = {{ ($json.body.familiaOlfativa) }}', descripcion = {{ ($json.body.descripcion) }} WHERE id = {{ $json.query.id }} RETURNING id, nombre, familia_olfativa AS \"familiaOlfativa\", descripcion;",
+        "options": {}
+      },
+      "name": "SQL Update Categoria",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        224,
+        1280
+      ],
+      "id": "a2d45d7b-2b12-4f2e-8fcf-a3cb177a5139",
+      "credentials": {
+        "postgres": {
+          "id": "jDpIeD2Mrua3U5UF",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "name": "Resp Update Categoria",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        448,
+        1280
+      ],
+      "id": "d455d6e0-55d2-4ec0-b1d9-2132dd9c7f06"
+    },
+    {
+      "parameters": {
+        "httpMethod": "DELETE",
+        "path": "categorias",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "name": "DELETE /categorias",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        1440
+      ],
+      "webhookId": "categorias-delete",
+      "id": "33edcd38-67df-4ec6-a4d2-a78fa90b748f"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "DELETE FROM categorias WHERE id = {{ $json.query.id }} RETURNING id;",
+        "options": {}
+      },
+      "name": "SQL Delete Categoria",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        224,
+        1440
+      ],
+      "id": "0fc1d62c-e09d-47aa-a563-7af06d315a3f",
+      "credentials": {
+        "postgres": {
+          "id": "jDpIeD2Mrua3U5UF",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "name": "Resp Delete Categoria",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        448,
+        1440
+      ],
+      "id": "57f7c54f-3b98-4209-90f0-228c0f9f86a4"
+    },
+    {
+      "parameters": {
+        "httpMethod": "PUT",
+        "path": "proveedores",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "name": "PUT /proveedores",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        1600
+      ],
+      "webhookId": "proveedores-put",
+      "id": "b6a46709-7e73-4c6f-8ea5-df705b1b5d0c"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "UPDATE proveedores SET nombre = '{{ ($json.body.nombre) }}', pais = {{ ($json.body.pais)}}, telefono = {{ ($json.body.telefono)}}, email = {{ ($json.body.email)}} WHERE id = {{ $json.query.id }} RETURNING id, nombre, pais, telefono, email;",
+        "options": {}
+      },
+      "name": "SQL Update Proveedor",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        224,
+        1600
+      ],
+      "id": "3030edb9-b62d-4beb-88f8-da0bdcc415d0",
+      "credentials": {
+        "postgres": {
+          "id": "jDpIeD2Mrua3U5UF",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "name": "Resp Update Proveedor",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        448,
+        1600
+      ],
+      "id": "043c13e4-77cb-4395-b52a-7c7fdc785e37"
+    },
+    {
+      "parameters": {
+        "httpMethod": "DELETE",
+        "path": "proveedores",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "name": "DELETE /proveedores",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        1760
+      ],
+      "webhookId": "proveedores-delete",
+      "id": "61c553c4-4fb9-4615-9bdf-49a3b698c9b1"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "DELETE FROM proveedores WHERE id = {{ $json.query.id }} RETURNING id;",
+        "options": {}
+      },
+      "name": "SQL Delete Proveedor",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        224,
+        1760
+      ],
+      "id": "58def955-252b-4811-a866-b2d4af3fa8c7",
+      "credentials": {
+        "postgres": {
+          "id": "jDpIeD2Mrua3U5UF",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "name": "Resp Delete Proveedor",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        448,
+        1760
+      ],
+      "id": "7d5eb290-63a7-496e-acca-d8df903b8cb8"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "SQL Select Categorias": {
+      "main": [
+        [
+          {
+            "node": "Resp Categorias1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GET /perfumes1": {
+      "main": [
+        [
+          {
+            "node": "SQL Select Perfumes1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "SQL Select Perfumes1": {
+      "main": [
+        [
+          {
+            "node": "Resp Perfumes1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "POST /perfumes1": {
+      "main": [
+        [
+          {
+            "node": "SQL Insert Perfume1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "SQL Insert Perfume1": {
+      "main": [
+        [
+          {
+            "node": "Resp Insert Perfume1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GET /categorias1": {
+      "main": [
+        [
+          {
+            "node": "SQL Select Categorias",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "POST /categorias1": {
+      "main": [
+        [
+          {
+            "node": "SQL Insert Categoria1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "SQL Insert Categoria1": {
+      "main": [
+        [
+          {
+            "node": "Resp Insert Categoria1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GET /proveedores1": {
+      "main": [
+        [
+          {
+            "node": "SQL Select Proveedores1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "SQL Select Proveedores1": {
+      "main": [
+        [
+          {
+            "node": "Resp Proveedores1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "POST /proveedores1": {
+      "main": [
+        [
+          {
+            "node": "SQL Insert Proveedor1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "SQL Insert Proveedor1": {
+      "main": [
+        [
+          {
+            "node": "Resp Insert Proveedor1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "PUT /perfumes": {
+      "main": [
+        [
+          {
+            "node": "SQL Update Perfume",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "SQL Update Perfume": {
+      "main": [
+        [
+          {
+            "node": "Resp Update Perfume",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "DELETE /perfumes": {
+      "main": [
+        [
+          {
+            "node": "SQL Delete Perfume",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "SQL Delete Perfume": {
+      "main": [
+        [
+          {
+            "node": "Resp Delete Perfume",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "PUT /categorias": {
+      "main": [
+        [
+          {
+            "node": "SQL Update Categoria",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "SQL Update Categoria": {
+      "main": [
+        [
+          {
+            "node": "Resp Update Categoria",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "DELETE /categorias": {
+      "main": [
+        [
+          {
+            "node": "SQL Delete Categoria",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "SQL Delete Categoria": {
+      "main": [
+        [
+          {
+            "node": "Resp Delete Categoria",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "PUT /proveedores": {
+      "main": [
+        [
+          {
+            "node": "SQL Update Proveedor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "SQL Update Proveedor": {
+      "main": [
+        [
+          {
+            "node": "Resp Update Proveedor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "DELETE /proveedores": {
+      "main": [
+        [
+          {
+            "node": "SQL Delete Proveedor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "SQL Delete Proveedor": {
+      "main": [
+        [
+          {
+            "node": "Resp Delete Proveedor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "2a8a2b7c-be7e-4ea3-b644-ade90e02b8d5",
+  "meta": {
+    "instanceId": "679b5cb808da5d64023bfdfbd0acf75c2e90cef320e07e4cbfc464a122b9b3f4"
+  },
+  "nodeGroups": [],
+  "id": "BYIeCv2eF75HJmzj",
+  "tags": []
+}

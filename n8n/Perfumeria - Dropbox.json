@@ -1,0 +1,309 @@
+{
+  "name": "Perfumeria - Dropbox",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "imagenes",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "name": "POST /imagenes",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -432,
+        -16
+      ],
+      "webhookId": "imagenes-post",
+      "id": "d2cfb92a-dc5b-4aa9-b1de-cbf21bbff492"
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "resource": "folder",
+        "path": "=/perfumeria/{{ $('POST /imagenes').item.json.query.perfumeId }}"
+      },
+      "name": "Crear Carpeta Perfume",
+      "type": "n8n-nodes-base.dropbox",
+      "typeVersion": 1,
+      "position": [
+        -208,
+        -112
+      ],
+      "id": "f3394d7a-c5dd-471a-8177-396327ab4714",
+      "credentials": {
+        "dropboxOAuth2Api": {
+          "id": "rYrnhn6EDv5BGupN",
+          "name": "Dropbox account"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "mode": "chooseBranch",
+        "output": "input2"
+      },
+      "name": "Merge",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 2.1,
+      "position": [
+        -16,
+        -16
+      ],
+      "id": "ad354433-3386-4ecf-96ca-c5895b391b8f"
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "path": "=/perfumeria/{{ $('POST /imagenes').item.json.query.perfumeId }}/{{ $binary[Object.keys($binary)[0]].fileName }}",
+        "binaryData": true,
+        "binaryPropertyName": "={{ Object.keys($binary)[0] }}"
+      },
+      "name": "Subir a Dropbox",
+      "type": "n8n-nodes-base.dropbox",
+      "typeVersion": 1,
+      "position": [
+        192,
+        -16
+      ],
+      "id": "c8b09c7a-c916-457f-8917-2515cecaa5c0",
+      "credentials": {
+        "dropboxOAuth2Api": {
+          "id": "rYrnhn6EDv5BGupN",
+          "name": "Dropbox account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "name": "Respuesta Exitosa",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        400,
+        -16
+      ],
+      "id": "48a2d424-5c1f-41e4-b7fa-038967f00358"
+    },
+    {
+      "parameters": {
+        "path": "lista",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "name": "GET /lista",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -432,
+        208
+      ],
+      "webhookId": "lista-get",
+      "id": "7071ad6a-c0ca-45e9-ada8-9e737eaf3db8"
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "resource": "folder",
+        "operation": "list",
+        "path": "={{ '/perfumeria/' + $json.query.perfumeId }}",
+        "limit": 50,
+        "filters": {}
+      },
+      "name": "Listar de Dropbox",
+      "type": "n8n-nodes-base.dropbox",
+      "typeVersion": 1,
+      "position": [
+        -208,
+        208
+      ],
+      "id": "56c64f20-ff5d-4f02-8539-1c968f4a518d",
+      "alwaysOutputData": true,
+      "credentials": {
+        "dropboxOAuth2Api": {
+          "id": "rYrnhn6EDv5BGupN",
+          "name": "Dropbox account"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "respondWith": "allIncomingItems",
+        "options": {}
+      },
+      "name": "Respuesta Lista",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        16,
+        208
+      ],
+      "id": "77646203-1ce4-4a0a-ab7e-fdd3ccb7d782"
+    },
+    {
+      "parameters": {
+        "path": "imagenes",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "name": "GET /imagenes",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -432,
+        416
+      ],
+      "webhookId": "imagenes-get",
+      "id": "82ac4b53-6232-4809-8430-acf7bd8c4324"
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "operation": "download",
+        "path": "={{ '/perfumeria/' + $json.query.perfumeId + '/' + $json.query.nombre }}"
+      },
+      "name": "Descargar de Dropbox",
+      "type": "n8n-nodes-base.dropbox",
+      "typeVersion": 1,
+      "position": [
+        -208,
+        416
+      ],
+      "id": "a8c2a58d-183e-49c6-b50c-56b23d880b2a",
+      "credentials": {
+        "dropboxOAuth2Api": {
+          "id": "rYrnhn6EDv5BGupN",
+          "name": "Dropbox account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "binary",
+        "options": {}
+      },
+      "name": "Respuesta Binario",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        16,
+        416
+      ],
+      "id": "11e2ea4b-3719-4c2e-8832-e54f641db3f1"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "POST /imagenes": {
+      "main": [
+        [
+          {
+            "node": "Crear Carpeta Perfume",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Crear Carpeta Perfume": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "Subir a Dropbox",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Subir a Dropbox": {
+      "main": [
+        [
+          {
+            "node": "Respuesta Exitosa",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GET /lista": {
+      "main": [
+        [
+          {
+            "node": "Listar de Dropbox",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Listar de Dropbox": {
+      "main": [
+        [
+          {
+            "node": "Respuesta Lista",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GET /imagenes": {
+      "main": [
+        [
+          {
+            "node": "Descargar de Dropbox",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Descargar de Dropbox": {
+      "main": [
+        [
+          {
+            "node": "Respuesta Binario",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "c91055bb-6482-4bb2-9890-b9fd899585d2",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "679b5cb808da5d64023bfdfbd0acf75c2e90cef320e07e4cbfc464a122b9b3f4"
+  },
+  "nodeGroups": [],
+  "id": "nXSnFzHTJ8ByYPR6",
+  "tags": []
+}
