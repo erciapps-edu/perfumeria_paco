@@ -1,4 +1,4 @@
-﻿using Avalonia.Collections;
+using Avalonia.Collections;
 using CommunityToolkit.Mvvm.ComponentModel;
 using PerfumeriaPaco.ViewModels;
 
@@ -6,7 +6,7 @@ namespace PerfumeriaPaco.Services;
 
 public partial class NavigationService : ObservableObject
 {
-    [ObservableProperty] private ViewModelBase _vistaActual;
+    [ObservableProperty] private ViewModelBase? _vistaActual;
 
     public AvaloniaList<ViewModelBase> ListaVistas { get; } = new();
 
@@ -16,7 +16,7 @@ public partial class NavigationService : ObservableObject
         {
             if (vista.Titulo == titulo)
             {
-                VistaActual =  vista;
+                VistaActual = vista;
                 return;
             }
         }

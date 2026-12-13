@@ -18,7 +18,7 @@ public partial class Perfume : ObservableObject
     public decimal Precio { get; set; }
     public int Stock { get; set; }
     public int VolumenMl { get; set; } = 100;
-    public string Genero { get; set; } = string.Empty;
+    public string Genero { get; set; } = "Unisex";
     public DateTimeOffset? FechaLanzamiento { get; set; } = DateTimeOffset.Now;
     public bool EsEdicionLimitada { get; set; }
     public string? NotasEdicionLimitada { get; set; }
@@ -26,6 +26,8 @@ public partial class Perfume : ObservableObject
     public decimal PorcentajeDescuento { get; set; }
     public string? Descripcion { get; set; }
     public bool Activo { get; set; } = true;
+
+    [JsonIgnore]
     public List<ImagenPerfume> Imagenes { get; set; } = new();
 
     [JsonIgnore]
@@ -47,4 +49,7 @@ public partial class Perfume : ObservableObject
 
     [JsonIgnore]
     public bool StockBajo => Stock <= 5;
+
+    [JsonIgnore]
+    public string EstadoTexto => Activo ? "Activo" : "Inactivo";
 }
