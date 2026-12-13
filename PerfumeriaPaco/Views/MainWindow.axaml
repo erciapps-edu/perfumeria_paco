@@ -1,27 +1,30 @@
 <suki:SukiWindow xmlns="https://github.com/avaloniaui"
-                xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-                xmlns:vm="using:PerfumeriaPaco.ViewModels"
-                xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-                xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-                xmlns:suki="https://github.com/kikipoulet/SukiUI"
-                xmlns:avalonia="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
-                mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
-                x:Class="PerfumeriaPaco.Views.MainWindow"
-                x:DataType="vm:MainViewModel"
-                Icon="/Assets/avalonia-logo.ico"
-                Title="PerfumeriaPaco">
+                 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                 xmlns:vm="using:PerfumeriaPaco.ViewModels"
+                 xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+                 xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+                 xmlns:suki="https://github.com/kikipoulet/SukiUI"
+                 xmlns:avalonia="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
+                 mc:Ignorable="d" d:DesignWidth="1150" d:DesignHeight="760"
+                 Width="1180" Height="780"
+                 MinWidth="860" MinHeight="600"
+                 x:Class="PerfumeriaPaco.Views.MainWindow"
+                 x:DataType="vm:MainViewModel"
+                 Icon="/Assets/avalonia-logo.ico"
+                 Title="Perfumería Paco">
 
     <Design.DataContext>
-        <!-- This only sets the DataContext for the previewer in an IDE,
-             to set the actual DataContext for runtime, set the DataContext property in code (look at App.axaml.cs) -->
         <vm:MainViewModel />
     </Design.DataContext>
-    
-    <suki:SukiSideMenu IsSearchEnabled="True" 
+
+    <suki:SukiWindow.LogoContent>
+        <avalonia:MaterialIcon Kind="SprayBottle" Width="20" Height="20" Margin="4,0"/>
+    </suki:SukiWindow.LogoContent>
+
+    <suki:SukiSideMenu IsSearchEnabled="True"
                        SelectedItem="{Binding Navegacion.VistaActual}"
                        ItemsSource="{Binding Navegacion.ListaVistas}"
                        Content="{Binding Navegacion.VistaActual}">
-        
         <suki:SukiSideMenu.ItemTemplate>
             <DataTemplate x:DataType="vm:ViewModelBase">
                 <suki:SukiSideMenuItem Header="{Binding Titulo}"
