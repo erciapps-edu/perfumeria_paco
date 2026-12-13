@@ -1,20 +1,23 @@
-using CommunityToolkit.Mvvm.ComponentModel;
+using Material.Icons;
 using PerfumeriaPaco.Services;
-using PerfumeriaPaco.Views;
 
 namespace PerfumeriaPaco.ViewModels;
 
 public partial class MainViewModel : ViewModelBase
 {
     public NavigationService Navegacion { get; } = new();
-    
+    private readonly N8NService _n8nService = new();
 
     public MainViewModel()
     {
-        var home = new HomeViewModel();
-        
-        Navegacion.ListaVistas.Add(home);
+        Titulo = "Perfumería Paco";
+        Icono = MaterialIconKind.SprayBottle;
 
-        Navegacion.VistaActual = home;
+        Navegacion.ListaVistas.Add(new HomeViewModel(Navegacion, _n8nService));
+        Navegacion.ListaVistas.Add(new AltasViewModel(Navegacion, _n8nService));
+        Navegacion.ListaVistas.Add(new ConsultasViewModel(_n8nService));
+        Navegacion.ListaVistas.Add(new CatalogosViewModel(_n8nService));
+
+        Navegacion.Navegar("Inicio");
     }
 }

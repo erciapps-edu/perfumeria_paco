@@ -1,0 +1,315 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="using:PerfumeriaPaco.ViewModels"
+             xmlns:models="using:PerfumeriaPaco.Models"
+             xmlns:suki="https://github.com/kikipoulet/SukiUI"
+             xmlns:avalonia="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
+             mc:Ignorable="d" d:DesignWidth="950" d:DesignHeight="700"
+             x:Class="PerfumeriaPaco.Views.AltasView"
+             x:DataType="vm:AltasViewModel">
+
+    <Design.DataContext>
+        <vm:AltasViewModel />
+    </Design.DataContext>
+
+    <Grid>
+        <ScrollViewer Padding="24">
+            <StackPanel Spacing="18">
+                <Interaction.Behaviors>
+                    <EventTriggerBehavior EventName="Loaded">
+                        <InvokeCommandAction Command="{Binding CargarCatalogosCommand}"/>
+                    </EventTriggerBehavior>
+                </Interaction.Behaviors>
+
+                <Grid ColumnDefinitions="*,Auto">
+                    <StackPanel Grid.Column="0">
+                        <TextBlock Text="Alta de Nuevo Perfume" FontSize="24" FontWeight="Bold"/>
+                        <TextBlock Text="Completa los datos obligatorios y adjunta imágenes del producto."
+                                   Opacity="0.75"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                        <Button Command="{Binding NavegarCommand}" CommandParameter="Catálogos" Content="Gestionar Catálogos"/>
+                        <Button Command="{Binding CargarCatalogosCommand}" IsEnabled="{Binding !EstaCargando}">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <avalonia:MaterialIcon Kind="Refresh" Width="16" Height="16"/>
+                                <TextBlock Text="Recargar desplegables"/>
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+                </Grid>
+
+                <ProgressBar IsIndeterminate="True" IsVisible="{Binding EstaCargando}" Height="3"/>
+
+                <Border IsVisible="{Binding MensajeErrorConexion, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                        Background="#22EF4444"
+                        BorderBrush="#EF4444"
+                        BorderThickness="1"
+                        CornerRadius="8"
+                        Padding="12,10">
+                    <TextBlock Text="{Binding MensajeErrorConexion}" Foreground="#EF4444" TextWrapping="Wrap"/>
+                </Border>
+
+                <Grid ColumnDefinitions="1.4*,16,*">
+                    <suki:GlassCard Grid.Column="0" Padding="20">
+                        <StackPanel Spacing="14">
+                            <Border IsVisible="{Binding MensajeError, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                                    Background="#22EF4444"
+                                    BorderBrush="#EF4444"
+                                    BorderThickness="1"
+                                    CornerRadius="8"
+                                    Padding="12,10">
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <avalonia:MaterialIcon Kind="AlertCircleOutline" Foreground="#EF4444" Width="20" Height="20"/>
+                                    <TextBlock Text="{Binding MensajeError}"
+                                               Foreground="#EF4444"
+                                               FontWeight="SemiBold"
+                                               TextWrapping="Wrap"
+                                               VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Border>
+
+                            <Grid ColumnDefinitions="2*,14,*">
+                                <StackPanel Grid.Column="0" Spacing="5">
+                                    <TextBlock Text="Nombre del perfume *" FontWeight="SemiBold" FontSize="13"/>
+                                    <TextBox Text="{Binding Nombre}"
+                                             PlaceholderText="Ej. Eau Sauvage Elixir"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="2" Spacing="5">
+                                    <TextBlock Text="Referencia / SKU *" FontWeight="SemiBold" FontSize="13"/>
+                                    <TextBox Text="{Binding ReferenciaSku}"
+                                             PlaceholderText="Ej. PACO-001"/>
+                                </StackPanel>
+                            </Grid>
+
+                            <Grid ColumnDefinitions="*,14,*">
+                                <StackPanel Grid.Column="0" Spacing="5">
+                                    <TextBlock Text="Categoría *" FontWeight="SemiBold" FontSize="13"/>
+                                    <ComboBox ItemsSource="{Binding Categorias}"
+                                              SelectedItem="{Binding CategoriaSeleccionada}"
+                                              HorizontalAlignment="Stretch"
+                                              PlaceholderText="Selecciona una categoría...">
+                                        <ComboBox.ItemTemplate>
+                                            <DataTemplate x:DataType="models:Categoria">
+                                                <TextBlock Text="{Binding Nombre}"/>
+                                            </DataTemplate>
+                                        </ComboBox.ItemTemplate>
+                                    </ComboBox>
+                                </StackPanel>
+                                <StackPanel Grid.Column="2" Spacing="5">
+                                    <TextBlock Text="Proveedor *" FontWeight="SemiBold" FontSize="13"/>
+                                    <ComboBox ItemsSource="{Binding Proveedores}"
+                                              SelectedItem="{Binding ProveedorSeleccionado}"
+                                              HorizontalAlignment="Stretch"
+                                              PlaceholderText="Selecciona un proveedor...">
+                                        <ComboBox.ItemTemplate>
+                                            <DataTemplate x:DataType="models:Proveedor">
+                                                <TextBlock Text="{Binding Nombre}"/>
+                                            </DataTemplate>
+                                        </ComboBox.ItemTemplate>
+                                    </ComboBox>
+                                </StackPanel>
+                            </Grid>
+
+                            <Grid ColumnDefinitions="*,12,*,12,*">
+                                <StackPanel Grid.Column="0" Spacing="5">
+                                    <TextBlock Text="Precio (€) *" FontWeight="SemiBold" FontSize="13"/>
+                                    <NumericUpDown Value="{Binding Precio}"
+                                                   Minimum="0.5"
+                                                   Maximum="10000"
+                                                   Increment="1"
+                                                   FormatString="0.00"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="2" Spacing="5">
+                                    <TextBlock Text="Stock (uds) *" FontWeight="SemiBold" FontSize="13"/>
+                                    <NumericUpDown Value="{Binding Stock}"
+                                                   Minimum="0"
+                                                   Maximum="100000"
+                                                   Increment="1"
+                                                   FormatString="0"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="4" Spacing="5">
+                                    <TextBlock Text="Volumen (ml) *" FontWeight="SemiBold" FontSize="13"/>
+                                    <NumericUpDown Value="{Binding VolumenMl}"
+                                                   Minimum="5"
+                                                   Maximum="2000"
+                                                   Increment="10"
+                                                   FormatString="0"/>
+                                </StackPanel>
+                            </Grid>
+
+                            <Grid ColumnDefinitions="*,14,*">
+                                <StackPanel Grid.Column="0" Spacing="5">
+                                    <TextBlock Text="Público / Género" FontWeight="SemiBold" FontSize="13"/>
+                                    <ComboBox SelectedItem="{Binding Genero}"
+                                              ItemsSource="{Binding Generos}"
+                                              HorizontalAlignment="Stretch"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="2" Spacing="5">
+                                    <TextBlock Text="Fecha de lanzamiento" FontWeight="SemiBold" FontSize="13"/>
+                                    <DatePicker SelectedDate="{Binding FechaLanzamiento}"
+                                                HorizontalAlignment="Stretch"/>
+                                </StackPanel>
+                            </Grid>
+
+                            <Border Background="#12808080" CornerRadius="10" Padding="12">
+                                <StackPanel Spacing="10">
+                                    <CheckBox IsChecked="{Binding EsEdicionLimitada}"
+                                              Content="Es edición limitada / colección especial"/>
+
+                                    <StackPanel IsVisible="{Binding EsEdicionLimitada}" Spacing="6" Margin="24,0,0,0">
+                                        <TextBlock Text="Detalles de la edición limitada *" FontWeight="SemiBold" FontSize="12"/>
+                                        <TextBox Text="{Binding NotasEdicionLimitada}"
+                                                 PlaceholderText="Ej. Frasco numerado 2026 con notas de ámbar y oud"/>
+                                    </StackPanel>
+
+                                    <Separator Opacity="0.25"/>
+
+                                    <Grid ColumnDefinitions="Auto,16,*,16,Auto" VerticalAlignment="Center">
+                                        <CheckBox Grid.Column="0"
+                                                  IsChecked="{Binding TieneDescuento}"
+                                                  Content="Aplicar descuento (%)"/>
+                                        <NumericUpDown Grid.Column="2"
+                                                       IsEnabled="{Binding TieneDescuento}"
+                                                       Value="{Binding PorcentajeDescuento}"
+                                                       Minimum="1"
+                                                       Maximum="90"
+                                                       Increment="5"
+                                                       FormatString="0"/>
+                                        <StackPanel Grid.Column="4" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                                            <TextBlock Text="Precio final:" Opacity="0.75" VerticalAlignment="Center"/>
+                                            <TextBlock Text="{Binding PrecioFinalCalculado, StringFormat='{}{0:0.00} €'}"
+                                                       FontWeight="Bold"
+                                                       FontSize="15"
+                                                       VerticalAlignment="Center"/>
+                                        </StackPanel>
+                                    </Grid>
+
+                                    <CheckBox IsChecked="{Binding Activo}"
+                                              Content="Producto activo en catálogo"/>
+                                </StackPanel>
+                            </Border>
+
+                            <StackPanel Spacing="5">
+                                <TextBlock Text="Descripción y notas olfativas" FontWeight="SemiBold" FontSize="13"/>
+                                <TextBox Text="{Binding Descripcion}"
+                                         AcceptsReturn="True"
+                                         TextWrapping="Wrap"
+                                         MinHeight="80"
+                                         PlaceholderText="Notas de salida, corazón, fondo y observaciones..."/>
+                            </StackPanel>
+                        </StackPanel>
+                    </suki:GlassCard>
+
+                    <suki:GlassCard Grid.Column="2" Padding="20">
+                        <StackPanel Spacing="14">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <StackPanel Grid.Column="0">
+                                    <TextBlock Text="Imágenes del perfume" FontSize="16" FontWeight="Bold"/>
+                                    <TextBlock Text="Las imágenes se guardarán junto al perfume" FontSize="12" Opacity="0.7"/>
+                                </StackPanel>
+                                <Button Grid.Column="1" Classes="Flat" Command="{Binding SeleccionarImagenesCommand}">
+                                    <StackPanel Orientation="Horizontal" Spacing="6">
+                                        <avalonia:MaterialIcon Kind="ImagePlus" Width="18" Height="18"/>
+                                        <TextBlock Text="Añadir"/>
+                                    </StackPanel>
+                                </Button>
+                            </Grid>
+
+                            <Border IsVisible="{Binding NoHayImagenesPendientes}"
+                                    BorderBrush="#40808080"
+                                    BorderThickness="1"
+                                    CornerRadius="10"
+                                    Padding="24"
+                                    MinHeight="200">
+                                <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="8">
+                                    <avalonia:MaterialIcon Kind="ImageMultipleOutline" Width="42" Height="42" Opacity="0.45"/>
+                                    <TextBlock Text="Sin imágenes seleccionadas" FontWeight="SemiBold" Opacity="0.7" HorizontalAlignment="Center"/>
+                                    <TextBlock Text="Si no adjuntas fotos, el perfume mostrará la imagen predeterminada en Consultas."
+                                               TextWrapping="Wrap" TextAlignment="Center" FontSize="12" Opacity="0.6"/>
+                                </StackPanel>
+                            </Border>
+
+                            <ItemsControl ItemsSource="{Binding ImagenesPendientes}"
+                                          IsVisible="{Binding HayImagenesPendientes}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <WrapPanel/>
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="models:ImagenPerfume">
+                                        <Border Width="124" Margin="0,0,10,10" CornerRadius="10" Background="#14808080" Padding="6">
+                                            <StackPanel Spacing="6">
+                                                <Grid>
+                                                    <Button Padding="0"
+                                                            Background="Transparent"
+                                                            BorderThickness="0"
+                                                            Command="{Binding $parent[UserControl].((vm:AltasViewModel)DataContext).AmpliarImagenCommand}"
+                                                            CommandParameter="{Binding}">
+                                                        <Image Source="{Binding Miniatura}"
+                                                               Width="110" Height="110"
+                                                               Stretch="UniformToFill"/>
+                                                    </Button>
+                                                    <Button HorizontalAlignment="Right"
+                                                            VerticalAlignment="Top"
+                                                            Padding="4"
+                                                            Margin="4"
+                                                            CornerRadius="12"
+                                                            Command="{Binding $parent[UserControl].((vm:AltasViewModel)DataContext).QuitarImagenPendienteCommand}"
+                                                            CommandParameter="{Binding}"
+                                                            ToolTip.Tip="Quitar imagen">
+                                                        <avalonia:MaterialIcon Kind="Close" Width="14" Height="14"/>
+                                                    </Button>
+                                                </Grid>
+                                                <TextBlock Text="{Binding NombreArchivo}"
+                                                           FontSize="11"
+                                                           TextTrimming="CharacterEllipsis"/>
+                                            </StackPanel>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </suki:GlassCard>
+                </Grid>
+
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="12">
+                    <Button Content="Limpiar formulario"
+                            Command="{Binding LimpiarFormularioCommand}"
+                            IsEnabled="{Binding !EstaCargando}"/>
+                    <Button Classes="Flat"
+                            Command="{Binding GuardarPerfumeCommand}"
+                            IsEnabled="{Binding !EstaCargando}">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <avalonia:MaterialIcon Kind="ContentSave" Width="18" Height="18"/>
+                            <TextBlock Text="Guardar Perfume"/>
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+            </StackPanel>
+        </ScrollViewer>
+
+        <Border IsVisible="{Binding HayImagenAmpliada}"
+                Background="#CC000000"
+                Padding="32">
+            <Grid RowDefinitions="Auto,*,Auto">
+                <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="0,0,0,12">
+                    <TextBlock Grid.Column="0"
+                               Text="{Binding ImagenAmpliada.NombreArchivo, FallbackValue=''}"
+                               Foreground="White"
+                               FontSize="16"
+                               FontWeight="SemiBold"
+                               VerticalAlignment="Center"/>
+                    <Button Grid.Column="1"
+                            Command="{Binding CerrarImagenAmpliadaCommand}"
+                            Content="Cerrar"/>
+                </Grid>
+                <Image Grid.Row="1"
+                       Source="{Binding ImagenAmpliada.Miniatura, FallbackValue={x:Null}}"
+                       Stretch="Uniform"/>
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>
