@@ -2,7 +2,177 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
-             x:Class="PerfumeriaPaco.Views.HomeView">
+             xmlns:vm="using:PerfumeriaPaco.ViewModels"
+             xmlns:models="using:PerfumeriaPaco.Models"
+             xmlns:suki="https://github.com/kikipoulet/SukiUI"
+             xmlns:avalonia="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
+             mc:Ignorable="d" d:DesignWidth="950" d:DesignHeight="650"
+             x:Class="PerfumeriaPaco.Views.HomeView"
+             x:DataType="vm:HomeViewModel">
 
+    <Design.DataContext>
+        <vm:HomeViewModel />
+    </Design.DataContext>
+
+    <ScrollViewer Padding="24">
+        <StackPanel Spacing="20">
+            <Interaction.Behaviors>
+                <EventTriggerBehavior EventName="Loaded">
+                    <InvokeCommandAction Command="{Binding ActualizarResumenCommand}"/>
+                </EventTriggerBehavior>
+            </Interaction.Behaviors>
+
+            <suki:GlassCard Padding="24">
+                <Grid ColumnDefinitions="*,Auto">
+                    <StackPanel Grid.Column="0" Spacing="8">
+                        <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+                            <Border Background="#223B82F6" CornerRadius="12" Padding="10">
+                                <avalonia:MaterialIcon Kind="SprayBottle" Width="34" Height="34" Foreground="#3B82F6"/>
+                            </Border>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Text="Perfumería Paco" FontSize="28" FontWeight="Bold"/>
+                                <TextBlock Text="Panel de gestión de inventario, catálogos y galería"
+                                           FontSize="14" Opacity="0.75"/>
+                            </StackPanel>
+                        </StackPanel>
+
+                        <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,6,0,0">
+                            <Border CornerRadius="16" Padding="10,4" Background="#1A3B82F6">
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <avalonia:MaterialIcon Kind="DatabaseCheck" Width="16" Height="16"/>
+                                    <TextBlock Text="{Binding EstadoConexion}" FontSize="12" FontWeight="SemiBold"/>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="8">
+                        <Button Classes="Flat"
+                                Command="{Binding ActualizarResumenCommand}"
+                                IsEnabled="{Binding !EstaCargando}">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <avalonia:MaterialIcon Kind="Refresh" Width="18" Height="18"/>
+                                <TextBlock Text="Actualizar datos"/>
+                            </StackPanel>
+                        </Button>
+                        <ProgressBar IsIndeterminate="True" IsVisible="{Binding EstaCargando}" Height="3"/>
+                    </StackPanel>
+                </Grid>
+            </suki:GlassCard>
+
+            <Border IsVisible="{Binding MensajeError, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                    Background="#22F59E0B"
+                    BorderBrush="#F59E0B"
+                    BorderThickness="1"
+                    CornerRadius="10"
+                    Padding="14,10">
+                <Grid ColumnDefinitions="Auto,*">
+                    <avalonia:MaterialIcon Grid.Column="0" Kind="LanDisconnect" Foreground="#F59E0B" Width="22" Height="22" Margin="0,0,10,0"/>
+                    <TextBlock Grid.Column="1" Text="{Binding MensajeError}" TextWrapping="Wrap" VerticalAlignment="Center"/>
+                </Grid>
+            </Border>
+
+            <UniformGrid Columns="4" Rows="1">
+                <suki:GlassCard Margin="0,0,10,0" Padding="18">
+                    <StackPanel Spacing="6">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <avalonia:MaterialIcon Kind="SprayBottle" Width="20" Height="20" Foreground="#3B82F6"/>
+                            <TextBlock Text="Perfumes" Opacity="0.75" FontWeight="SemiBold"/>
+                        </StackPanel>
+                        <TextBlock Text="{Binding TotalPerfumes}" FontSize="30" FontWeight="Bold"/>
+                    </StackPanel>
+                </suki:GlassCard>
+
+                <suki:GlassCard Margin="5,0,5,0" Padding="18">
+                    <StackPanel Spacing="6">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <avalonia:MaterialIcon Kind="TagMultiple" Width="20" Height="20" Foreground="#10B981"/>
+                            <TextBlock Text="Categorías" Opacity="0.75" FontWeight="SemiBold"/>
+                        </StackPanel>
+                        <TextBlock Text="{Binding TotalCategorias}" FontSize="30" FontWeight="Bold"/>
+                    </StackPanel>
+                </suki:GlassCard>
+
+                <suki:GlassCard Margin="5,0,5,0" Padding="18">
+                    <StackPanel Spacing="6">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <avalonia:MaterialIcon Kind="TruckDelivery" Width="20" Height="20" Foreground="#8B5CF6"/>
+                            <TextBlock Text="Proveedores" Opacity="0.75" FontWeight="SemiBold"/>
+                        </StackPanel>
+                        <TextBlock Text="{Binding TotalProveedores}" FontSize="30" FontWeight="Bold"/>
+                    </StackPanel>
+                </suki:GlassCard>
+
+                <suki:GlassCard Margin="10,0,0,0" Padding="18">
+                    <StackPanel Spacing="6">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <avalonia:MaterialIcon Kind="AlertOutline" Width="20" Height="20" Foreground="#F59E0B"/>
+                            <TextBlock Text="Stock bajo (≤5)" Opacity="0.75" FontWeight="SemiBold"/>
+                        </StackPanel>
+                        <TextBlock Text="{Binding StockBajoCount}" FontSize="30" FontWeight="Bold"/>
+                    </StackPanel>
+                </suki:GlassCard>
+            </UniformGrid>
+
+            <TextBlock Text="Accesos rápidos" FontSize="18" FontWeight="Bold"/>
+            <UniformGrid Columns="3">
+                <suki:GlassCard Margin="0,0,10,0" Padding="18">
+                    <StackPanel Spacing="10">
+                        <avalonia:MaterialIcon Kind="PlusBoxMultiple" Width="28" Height="28" Foreground="#3B82F6" HorizontalAlignment="Left"/>
+                        <TextBlock Text="Altas de Perfumes" FontSize="16" FontWeight="Bold"/>
+                        <TextBlock Text="Registra nuevos perfumes con categoría, proveedor e imágenes."
+                                   TextWrapping="Wrap" Opacity="0.75" FontSize="13"/>
+                        <Button Classes="Flat" Command="{Binding NavegarCommand}" CommandParameter="Altas" Content="Ir a Altas" HorizontalAlignment="Left"/>
+                    </StackPanel>
+                </suki:GlassCard>
+
+                <suki:GlassCard Margin="5,0,5,0" Padding="18">
+                    <StackPanel Spacing="10">
+                        <avalonia:MaterialIcon Kind="Magnify" Width="28" Height="28" Foreground="#10B981" HorizontalAlignment="Left"/>
+                        <TextBlock Text="Consultas y Galería" FontSize="16" FontWeight="Bold"/>
+                        <TextBlock Text="Busca, filtra, edita o elimina registros y gestiona sus imágenes."
+                                   TextWrapping="Wrap" Opacity="0.75" FontSize="13"/>
+                        <Button Classes="Flat" Command="{Binding NavegarCommand}" CommandParameter="Consultas" Content="Ir a Consultas" HorizontalAlignment="Left"/>
+                    </StackPanel>
+                </suki:GlassCard>
+
+                <suki:GlassCard Margin="10,0,0,0" Padding="18">
+                    <StackPanel Spacing="10">
+                        <avalonia:MaterialIcon Kind="ShapePlus" Width="28" Height="28" Foreground="#8B5CF6" HorizontalAlignment="Left"/>
+                        <TextBlock Text="Catálogos" FontSize="16" FontWeight="Bold"/>
+                        <TextBlock Text="Consulta y añade categorías olfativas y proveedores."
+                                   TextWrapping="Wrap" Opacity="0.75" FontSize="13"/>
+                        <Button Classes="Flat" Command="{Binding NavegarCommand}" CommandParameter="Catálogos" Content="Ir a Catálogos" HorizontalAlignment="Left"/>
+                    </StackPanel>
+                </suki:GlassCard>
+            </UniformGrid>
+
+            <suki:GlassCard Padding="18">
+                <StackPanel Spacing="10">
+                    <TextBlock Text="Últimos perfumes registrados" FontSize="16" FontWeight="Bold"/>
+                    <ItemsControl ItemsSource="{Binding UltimosPerfumes}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="models:Perfume">
+                                <Border Padding="10,8" Margin="0,0,0,6" Background="#0F808080" CornerRadius="8">
+                                    <Grid ColumnDefinitions="*,Auto,Auto">
+                                        <StackPanel Grid.Column="0">
+                                            <TextBlock Text="{Binding Nombre}" FontWeight="SemiBold"/>
+                                            <TextBlock Text="{Binding ReferenciaSku}" FontSize="12" Opacity="0.7"/>
+                                        </StackPanel>
+                                        <TextBlock Grid.Column="1" Text="{Binding Stock, StringFormat='Stock: {0}'}"
+                                                   Margin="16,0" VerticalAlignment="Center" Opacity="0.8"/>
+                                        <TextBlock Grid.Column="2" Text="{Binding PrecioFinal, StringFormat='{}{0:0.00} €'}"
+                                                   FontWeight="Bold" VerticalAlignment="Center"/>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <TextBlock Text="Aún no hay perfumes cargados."
+                               IsVisible="{Binding !UltimosPerfumes.Count}"
+                               Opacity="0.6" FontStyle="Italic"/>
+                </StackPanel>
+            </suki:GlassCard>
+        </StackPanel>
+    </ScrollViewer>
 </UserControl>
